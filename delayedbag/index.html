@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="DelayedBag Claim Kit: free DOT checked-bag fee refund checker and a $15 organizer for delayed or lost baggage claims.">
+<title>DelayedBag: bag late? Check your fee refund</title>
+<link rel="icon" href="data:,">
+<link rel="canonical" href="https://dubgups.github.io/gups-tools/delayedbag/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gups Tools">
+<meta property="og:title" content="DelayedBag: bag late? Check your fee refund">
+<meta property="og:description" content="DelayedBag Claim Kit: free DOT checked-bag fee refund checker and a $15 organizer for delayed or lost baggage claims.">
+<meta property="og:url" content="https://dubgups.github.io/gups-tools/delayedbag/">
+<meta property="og:image" content="https://dubgups.github.io/gups-tools/delayedbag/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DelayedBag Claim Kit: free U.S. DOT checked-bag fee refund threshold checker (over 12 hours domestic, over 15 or 30 hours international)">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DelayedBag: bag late? Check your fee refund">
+<meta name="twitter:description" content="DelayedBag Claim Kit: free DOT checked-bag fee refund checker and a $15 organizer for delayed or lost baggage claims.">
+<meta name="twitter:image" content="https://dubgups.github.io/gups-tools/delayedbag/og.png">
+<meta name="twitter:image:alt" content="DelayedBag Claim Kit: free U.S. DOT checked-bag fee refund threshold checker (over 12 hours domestic, over 15 or 30 hours international)">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "Delayed Bag Refund Checker", "url": "https://dubgups.github.io/gups-tools/delayedbag/", "applicationCategory": "TravelApplication", "operatingSystem": "Any (Web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free U.S. DOT delayed checked-bag fee refund threshold checker (domestic >12 h, international >15 h or >30 h). Claim organizer and general rule checker only, not legal advice.", "publisher": {"@type": "Organization", "name": "Gups HQ"}}
+</script>
+<style>
+  :root {
+    --white: #ffffff;
+    --wash: #f8fafc;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --orange: #ff5a1f;
+    --orange-deep: #ea580c;
+    --orange-soft: #fff1ea;
+    --cobalt: #2563eb;
+    --sky: #dbeafe;
+    --sky-soft: #eff6ff;
+    --green: #15803d;
+    --green-soft: #dcfce7;
+    --red: #b91c1c;
+    --red-soft: #fee2e2;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--white); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: var(--cobalt); }
+  .wrap { width: min(1040px, calc(100% - 48px)); margin: 0 auto; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+  /* Header */
+  header { background: var(--white); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 750; font-size: 18px; letter-spacing: -.02em; }
+  .brand .mark { width: 28px; height: 24px; border-radius: 6px; background: var(--orange); position: relative; margin-top: 5px; }
+  .brand .mark::before { content: ""; position: absolute; left: 9px; top: -6px; width: 10px; height: 7px; border: 2.5px solid var(--orange); border-bottom: 0; border-radius: 4px 4px 0 0; }
+  .brand .mark::after { content: ""; position: absolute; left: 6px; right: 6px; top: 10px; height: 4px; border-radius: 2px; background: var(--white); }
+  .bar .kit-link { text-decoration: none; color: var(--ink); font-weight: 600; font-size: 15px; padding: 8px 14px; border-radius: 999px; background: var(--wash); border: 1px solid var(--line); }
+  .bar .kit-link:hover { border-color: var(--ink); }
+
+  /* Hero */
+  .hero { padding: 36px 0 72px; }
+  .hero-head { text-align: center; max-width: 900px; margin: 0 auto 32px; }
+  h1 { margin: 0 0 12px; font-size: clamp(34px, 5vw, 52px); line-height: 1.04; letter-spacing: -.035em; font-weight: 800; }
+  h1 em { font-style: normal; color: var(--orange); }
+  .sub { margin: 0; font-size: 18px; color: var(--ink-2); }
+
+  /* Checker card */
+  .checker { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); background: var(--white); border: 1.5px solid var(--ink); border-radius: 20px; box-shadow: 8px 8px 0 var(--sky); overflow: hidden; }
+  .checker form { padding: 32px 32px 30px; }
+  .field { margin: 0 0 22px; border: 0; padding: 0; min-width: 0; }
+  .field > legend, .field > label { display: block; font-weight: 650; font-size: 15px; margin-bottom: 8px; padding: 0; }
+  .sub-label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 5px; }
+  .hint { display: block; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .dst-note { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--orange); }
+
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; padding: 5px; background: var(--wash); border: 1px solid var(--line); border-radius: 12px; }
+  .seg label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 4px 8px; border-radius: 8px; cursor: pointer; font-size: 14.5px; font-weight: 550; color: var(--ink-2); text-align: center; line-height: 1.25; }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg label:has(input:checked) { background: var(--ink); color: #fff; }
+  .seg label:has(input:focus-visible) { outline: 3px solid var(--orange); outline-offset: 1px; }
+
+  .times { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .when { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--wash); border: 1px solid var(--line); }
+  .when .title { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14.5px; }
+  .when .title::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--cobalt); }
+  .when.delivery .title::before { background: var(--orange); }
+  .when .pair { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; }
+  .when .pair input { min-width: 0; padding-left: 8px; padding-right: 6px; }
+  input[type="date"], input[type="time"], input[type="number"] { width: 100%; min-height: 46px; padding: 8px 10px; border: 1.5px solid var(--line-strong); border-radius: 10px; font: inherit; font-family: var(--mono); font-size: 15px; color: var(--ink); background: var(--white); }
+  input:focus { border-color: var(--cobalt); outline: none; box-shadow: 0 0 0 3px var(--sky); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .money { position: relative; max-width: 220px; }
+  .money::before { content: "$"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-family: var(--mono); color: var(--muted); }
+  .money input { padding-left: 26px; }
+  .textlink { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--cobalt); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 12px; font: inherit; font-weight: 700; font-size: 16px; text-decoration: none; cursor: pointer; border: 0; }
+  .btn-primary { background: var(--orange); color: #fff; }
+  .btn-primary:hover { background: var(--orange-deep); }
+  .form-actions { display: flex; align-items: center; gap: 18px; margin-top: 4px; }
+  .errors { margin: 0 0 18px; padding: 12px 14px; background: var(--red-soft); color: var(--red); font-size: 14px; border-radius: 10px; }
+  .errors ul { margin: 0; padding-left: 18px; }
+
+  /* Result */
+  .result { background: var(--ink); color: #fff; padding: 32px 30px; display: flex; flex-direction: column; }
+  .k { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #94a3b8; }
+  .result-idle { margin: auto 0; }
+  .idle-times { display: flex; gap: 8px; margin-bottom: 18px; }
+  .idle-times span { font-family: var(--mono); font-size: 15px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
+  .idle-times span:first-child { background: var(--orange); border-color: var(--orange); }
+  .result-idle p { margin: 10px 0 0; color: #cbd5e1; font-size: 15px; }
+  .verdict { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 22px; }
+  .verdict .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--orange); flex: none; margin-top: 8px; }
+  .verdict h3 { margin: 0; font-size: 22px; line-height: 1.2; letter-spacing: -.015em; font-weight: 750; }
+  .result[data-state="yes"] .dot { background: #4ade80; }
+  .result[data-state="no"] .dot { background: #94a3b8; }
+  .big-refund { margin-bottom: 18px; }
+  .big-refund .v { display: block; font-family: var(--mono); font-size: 44px; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .result[data-state="yes"] .big-refund .v { color: #fdba74; }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.14); }
+  .readout .v { display: block; font-family: var(--mono); font-size: 18px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .next { margin-top: 18px; }
+  .next ol { margin: 8px 0 0; padding-left: 20px; color: #e2e8f0; font-size: 14.5px; }
+  .next li + li { margin-top: 6px; }
+
+  /* Kit strip */
+  section { padding: 72px 0; }
+  .kit { background: var(--wash); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .kit h2, .more h2 { margin: 0 0 28px; font-size: clamp(24px, 3vw, 32px); letter-spacing: -.025em; font-weight: 780; }
+  .kit h2 span { color: var(--orange); }
+  .kit-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 40px; }
+  .kit-strip li { display: flex; gap: 14px; align-items: baseline; }
+  .kit-strip .n { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--cobalt); }
+  .kit-strip strong { display: block; font-size: 16.5px; font-weight: 680; }
+  .kit-strip small { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+
+  /* Price */
+  .price { text-align: center; padding: 80px 0; }
+  .price .amt { font-family: var(--mono); font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -.04em; }
+  .price h2 { margin: 14px 0 6px; font-size: 26px; letter-spacing: -.02em; font-weight: 780; }
+  .price p { margin: 0 0 24px; color: var(--ink-2); }
+  .preview-note { display: inline-block; margin: 16px 0 0; padding: 10px 14px; background: var(--orange-soft); color: var(--ink); font-size: 14px; border-radius: 10px; }
+
+  /* Accordions */
+  .more { padding: 24px 0 56px; }
+  .more .inner { max-width: 760px; margin: 0 auto; }
+  details { border-top: 1px solid var(--line); }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 4px; font-weight: 650; font-size: 17px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-family: var(--mono); font-size: 22px; font-weight: 400; color: var(--orange); line-height: 1; }
+  details[open] summary::after { content: "−"; }
+  .details-body { padding: 0 4px 22px; color: var(--ink-2); font-size: 15px; }
+  .details-body p { margin: 0 0 10px; }
+  .details-body ul, .details-body ol { margin: 0; padding-left: 20px; }
+  .details-body li + li { margin-top: 8px; }
+  .details-body strong { color: var(--ink); }
+
+  footer { padding: 0 0 40px; text-align: center; font-size: 13.5px; color: var(--muted); }
+  footer p { margin: 0; }
+
+  @media (max-width: 880px) {
+    .checker { grid-template-columns: minmax(0, 1fr); box-shadow: 6px 6px 0 var(--sky); }
+    .kit-strip { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .wrap { width: calc(100% - 32px); }
+    .bar { height: 64px; }
+    .hero { padding: 20px 0 48px; }
+    .hero-head { margin-bottom: 24px; text-align: left; }
+    .sub { font-size: 16.5px; }
+    .checker form, .result { padding: 22px 18px; }
+    .seg { grid-auto-flow: row; }
+    .seg label { justify-content: flex-start; padding: 4px 14px; }
+    .when { grid-template-columns: 1fr; gap: 8px; }
+    .money { max-width: none; }
+    .when .pair { grid-template-columns: 1fr; }
+    .form-actions .btn { flex: 1; }
+    section { padding: 52px 0; }
+    .kit-strip { grid-template-columns: 1fr; gap: 20px; }
+    .price { padding: 56px 0; }
+    .price .amt { font-size: 56px; }
+    .big-refund .v { font-size: 38px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>DelayedBag</a>
+    <a class="kit-link" href="#price">$15 kit</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-head">
+        <h1>Bag late? <em>Check your fee refund.</em></h1>
+        <p class="sub">Free DOT checker: 12 h domestic, 15 h or 30 h international.</p>
+      </div>
+
+      <div class="checker" id="checker">
+        <form id="checker-form" novalidate>
+          <div class="errors" id="errors" role="alert" hidden></div>
+
+          <fieldset class="field">
+            <legend>Trip type</legend>
+            <div class="seg">
+              <label><input type="radio" name="trip" value="domestic" checked> Domestic</label>
+              <label><input type="radio" name="trip" value="intl-short"> Intl, flight 12 h or less</label>
+              <label><input type="radio" name="trip" value="intl-long"> Intl, flight over 12 h</label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field" id="times-block">
+            <legend class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Gate arrival and bag delivery</legend>
+            <div class="times">
+              <div class="when">
+                <div class="title">Arrived at gate</div>
+                <div class="pair">
+                  <div><label class="sub-label" for="arr-date">Date</label><input type="date" id="arr-date" name="arr-date"></div>
+                  <div><label class="sub-label" for="arr-time">Time</label><input type="time" id="arr-time" name="arr-time"></div>
+                </div>
+              </div>
+              <div class="when delivery">
+                <div class="title">Bag delivered</div>
+                <div class="pair">
+                  <div><label class="sub-label" for="del-date">Date</label><input type="date" id="del-date" name="del-date"></div>
+                  <div><label class="sub-label" for="del-time">Time</label><input type="time" id="del-time" name="del-time"></div>
+                </div>
+              </div>
+            </div>
+            <span class="hint">Local time at your final destination. <button type="button" class="textlink" id="toggle-hours" aria-expanded="false" aria-controls="hours-block">Enter hours delayed instead</button></span>
+            <span class="hint dst-note" id="dst-note">Daylight saving time: if the clocks changed while your bag was missing, clock times can be off by an hour. Enter the delay in hours instead.</span>
+          </fieldset>
+
+          <fieldset class="field" id="hours-block" hidden>
+            <legend>How long was the bag delayed?</legend>
+            <div class="two">
+              <div><label class="sub-label" for="hrs">Hours</label><input type="number" id="hrs" name="hrs" min="0" step="1" inputmode="numeric" placeholder="0"></div>
+              <div><label class="sub-label" for="mins">Minutes</label><input type="number" id="mins" name="mins" min="0" max="59" step="1" inputmode="numeric" placeholder="0"></div>
+            </div>
+            <span class="hint">From getting off the plane to getting the bag. <button type="button" class="textlink" id="toggle-times" aria-expanded="false" aria-controls="times-block">Use gate and delivery times instead</button></span>
+          </fieldset>
+
+          <div class="field">
+            <label for="fee">Checked-bag fee paid <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+            <div class="money"><input type="number" id="fee" name="fee" min="0" step="0.01" inputmode="decimal" placeholder="35.00"></div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Check refund</button>
+            <button type="button" class="textlink" id="clear-btn">Clear</button>
+          </div>
+        </form>
+
+        <div class="result" id="result" data-state="idle" aria-live="polite">
+          <div class="result-idle" id="result-idle">
+            <div class="idle-times" aria-hidden="true"><span>12 h</span><span>15 h</span><span>30 h</span></div>
+            <span class="k">Your result</span>
+            <p>Delay, threshold, and refund amount appear here.</p>
+          </div>
+          <div id="result-body" hidden>
+            <span class="k">Result</span>
+            <div class="verdict"><span class="dot" aria-hidden="true"></span><h3 id="verdict-title"></h3></div>
+            <div class="big-refund"><span class="k">Bag-fee refund</span><span class="v" id="out-refund"></span></div>
+            <div class="readouts">
+              <div class="readout"><span class="k">Delay</span><span class="v" id="out-delay"></span></div>
+              <div class="readout"><span class="k">DOT threshold</span><span class="v" id="out-threshold"></span></div>
+            </div>
+            <div class="next">
+              <span class="k">Next step</span>
+              <ol id="out-next"></ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="kit" id="kit" aria-labelledby="kit-title">
+    <div class="wrap">
+      <h2 id="kit-title">What's in the <span>$15 kit</span></h2>
+      <ul class="kit-strip">
+        <li><span class="n">01</span><div><strong>Trip and bag timeline</strong><small>Gate arrival, report, delivery</small></div></li>
+        <li><span class="n">02</span><div><strong>Bag-tag and report checklist</strong><small>Tag numbers and PIR number</small></div></li>
+        <li><span class="n">03</span><div><strong>Interim-expense receipt log</strong><small>Essentials bought while waiting</small></div></li>
+        <li><span class="n">04</span><div><strong>Returns tracker</strong><small>So a missing return receipt doesn't stall you</small></div></li>
+        <li><span class="n">05</span><div><strong>Bag-fee refund worksheet</strong><small>Fee, delay, DOT threshold</small></div></li>
+        <li><span class="n">06</span><div><strong>Claim follow-up log</strong><small>Calls, emails, reference numbers</small></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="price" id="price" aria-labelledby="price-title">
+    <div class="wrap">
+      <div class="amt">$15</div>
+      <h2 id="price-title">DelayedBag Claim Kit</h2>
+      <p>One-time download: Excel workbook and printable PDF packet.</p>
+      <a class="btn btn-primary" id="buy" href="https://gupshq.gumroad.com/l/audsmy" target="_blank" rel="noopener">Get the kit for $15</a>
+    </div>
+  </section>
+
+  <section class="more" aria-label="Details">
+    <div class="wrap inner">
+      <details>
+        <summary>Bag claim timeline</summary>
+        <div class="details-body">
+          <ol>
+            <li><strong>At the airport:</strong> file a mishandled baggage report before you leave. Keep the report number and bag tags.</li>
+            <li><strong>While you wait:</strong> save receipts for essentials, and log anything you return.</li>
+            <li><strong>Past 12 / 15 / 30 h:</strong> ask the airline for the checked-bag fee refund.</li>
+            <li><strong>Within 21 days:</strong> on Montreal Convention trips, written complaint for a delayed bag is due within 21 days of receiving it. A bag missing 21 days is treated as lost.</li>
+          </ol>
+        </div>
+      </details>
+      <details>
+        <summary>How the refund thresholds work</summary>
+        <div class="details-body">
+          <ul>
+            <li>Domestic trips: delayed more than 12 hours.</li>
+            <li>International trips with a U.S. nonstop of 12 hours or less: more than 15 hours.</li>
+            <li>International trips with a U.S. nonstop over 12 hours: more than 30 hours.</li>
+            <li>Delivered exactly at the threshold counts as within it. The refund also requires a filed mishandled baggage report.</li>
+          </ul>
+          <p style="margin-top:10px">Source: 14 CFR 260.2 and 260.5.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Disclaimer</summary>
+        <div class="details-body">
+          <p><strong>Not legal advice.</strong> DelayedBag Claim Kit is a claim-organization kit, and the checker is a general guide to the U.S. DOT checked-bag fee refund rule. It does not file claims or promise reimbursement. Airlines apply their own contracts of carriage, and exceptions can apply.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><p>Not legal advice. Claim organizer and general DOT rule checker only. &middot; <a href="../" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">More free tools</a></p></div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var THRESHOLDS = {
+    "domestic":   { minutes: 12 * 60, label: "12 h", name: "domestic trip" },
+    "intl-short": { minutes: 15 * 60, label: "15 h", name: "international trip, U.S. nonstop 12 h or less" },
+    "intl-long":  { minutes: 30 * 60, label: "30 h", name: "international trip, U.S. nonstop over 12 h" }
+  };
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  function fmtDuration(min) {
+    var h = Math.floor(min / 60), m = min % 60;
+    return h + " h " + pad(m) + " min";
+  }
+
+  function fmtMoney(v) {
+    return "$" + v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  // Parse a date (YYYY-MM-DD) and time (HH:MM) as minutes on a continuous calendar,
+  // using UTC arithmetic so daylight-saving changes never shift the result.
+  function toMinutes(dateStr, timeStr) {
+    var d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || "");
+    var t = /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(timeStr || "");
+    if (!d || !t) return null;
+    var y = +d[1], mo = +d[2], da = +d[3], hh = +t[1], mi = +t[2];
+    if (mo < 1 || mo > 12 || da < 1 || da > 31 || hh > 23 || mi > 59) return null;
+    var ms = Date.UTC(y, mo - 1, da, hh, mi);
+    var chk = new Date(ms);
+    if (chk.getUTCFullYear() !== y || chk.getUTCMonth() !== mo - 1 || chk.getUTCDate() !== da) return null;
+    return ms / 60000;
+  }
+
+  // Core rule. A bag is "significantly delayed" only if it was NOT delivered
+  // within the threshold, so a delay exactly equal to the threshold does not qualify.
+  function evaluate(input) {
+    var trip = THRESHOLDS[input.trip] ? input.trip : "domestic";
+    var th = THRESHOLDS[trip];
+    var errors = [];
+    var delay = null;
+
+    if (input.mode === "hours") {
+      var hRaw = (input.hours == null ? "" : String(input.hours)).trim();
+      var mRaw = (input.minutes == null ? "" : String(input.minutes)).trim();
+      if (hRaw === "" && mRaw === "") {
+        errors.push("Enter how many hours the bag was delayed.");
+      } else {
+        var h = hRaw === "" ? 0 : Number(hRaw);
+        var m = mRaw === "" ? 0 : Number(mRaw);
+        if (!isFinite(h) || !isFinite(m) || h < 0 || m < 0) errors.push("Delay hours and minutes can't be negative.");
+        else if (!Number.isInteger(h) || !Number.isInteger(m)) errors.push("Enter whole hours and whole minutes.");
+        else if (m > 59) errors.push("Minutes must be between 0 and 59.");
+        else if (h > 24 * 365) errors.push("That delay is longer than a year. Check the number.");
+        else delay = h * 60 + m;
+      }
+    } else {
+      var missing = [];
+      if (!input.arrDate) missing.push("the gate-arrival date");
+      if (!input.arrTime) missing.push("the gate-arrival time");
+      if (!input.delDate) missing.push("the delivery date");
+      if (!input.delTime) missing.push("the delivery time");
+      if (missing.length) {
+        errors.push("Enter " + missing.join(", ").replace(/, ([^,]*)$/, " and $1") + ".");
+      } else {
+        var a = toMinutes(input.arrDate, input.arrTime);
+        var b = toMinutes(input.delDate, input.delTime);
+        if (a === null) errors.push("The gate-arrival date or time isn't valid.");
+        if (b === null) errors.push("The delivery date or time isn't valid.");
+        if (a !== null && b !== null) {
+          if (b < a) errors.push("The bag delivery is before the gate arrival. Check the dates, especially if delivery was after midnight.");
+          else delay = b - a;
+        }
+      }
+    }
+
+    var fee = null, feeKnown = false;
+    var fRaw = (input.fee == null ? "" : String(input.fee)).trim();
+    if (fRaw !== "") {
+      var f = Number(fRaw);
+      if (!isFinite(f) || f < 0) errors.push("The checked-bag fee must be a dollar amount of 0 or more.");
+      else if (f > 10000) errors.push("That fee looks too large. Check the amount.");
+      else { fee = Math.round(f * 100) / 100; feeKnown = true; }
+    }
+
+    if (errors.length) return { ok: false, errors: errors };
+
+    var qualifies = delay > th.minutes;
+    var refund;
+    if (!qualifies) refund = 0;
+    else if (feeKnown) refund = fee;
+    else refund = null;
+
+    var next = [];
+    if (qualifies) {
+      next.push("Confirm you filed a mishandled baggage report. The DOT refund depends on it.");
+      next.push("Ask the airline for the checked-bag fee refund" + (feeKnown && fee > 0 ? " of " + fmtMoney(fee) : "") + ", and note the date and reference number.");
+      next.push("Keep receipts for essentials you bought while waiting. Those are a separate claim from the fee.");
+    } else if (delay === th.minutes) {
+      next.push("Your bag was delivered exactly at the " + th.label + " mark, which counts as within the threshold, so the mandatory fee refund doesn't apply.");
+      next.push("You can still ask the airline about interim expenses, and keep every receipt.");
+    } else {
+      next.push("The delay is under the " + th.label + " DOT threshold, so the mandatory bag-fee refund doesn't apply.");
+      next.push("If the bag still hasn't arrived, check again later. Keep receipts for essentials you had to buy.");
+    }
+
+    return {
+      ok: true,
+      trip: trip,
+      thresholdMinutes: th.minutes,
+      thresholdLabel: th.label,
+      delayMinutes: delay,
+      qualifies: qualifies,
+      feeKnown: feeKnown,
+      fee: fee,
+      refund: refund,
+      next: next
+    };
+  }
+
+  var form = document.getElementById("checker-form");
+  var mode = "times";
+
+  function $(id) { return document.getElementById(id); }
+
+  function setMode(m) {
+    mode = m;
+    $("times-block").hidden = m !== "times";
+    $("hours-block").hidden = m !== "hours";
+    $("toggle-hours").setAttribute("aria-expanded", m === "hours" ? "true" : "false");
+    $("toggle-times").setAttribute("aria-expanded", m === "times" ? "true" : "false");
+    clearResult();
+  }
+
+  function readInput() {
+    var tripEl = form.querySelector('input[name="trip"]:checked');
+    return {
+      trip: tripEl ? tripEl.value : "domestic",
+      mode: mode,
+      arrDate: $("arr-date").value,
+      arrTime: $("arr-time").value,
+      delDate: $("del-date").value,
+      delTime: $("del-time").value,
+      hours: $("hrs").value,
+      minutes: $("mins").value,
+      fee: $("fee").value
+    };
+  }
+
+  function showErrors(list) {
+    var box = $("errors");
+    box.innerHTML = "";
+    var ul = document.createElement("ul");
+    list.forEach(function (e) { var li = document.createElement("li"); li.textContent = e; ul.appendChild(li); });
+    box.appendChild(ul);
+    box.hidden = false;
+    clearResult();
+  }
+
+  function clearResult() {
+    $("result-idle").hidden = false;
+    $("result-body").hidden = true;
+    $("result").setAttribute("data-state", "idle");
+  }
+
+  function render(r) {
+    $("errors").hidden = true;
+    $("result-idle").hidden = true;
+    $("result-body").hidden = false;
+    var state, title;
+    if (r.qualifies) { state = "yes"; title = "Likely qualifies for the bag-fee refund"; }
+    else { state = "no"; title = "Does not meet the DOT delay threshold"; }
+    $("result").setAttribute("data-state", state);
+    $("verdict-title").textContent = title;
+    $("out-delay").textContent = fmtDuration(r.delayMinutes);
+    $("out-threshold").textContent = "> " + r.thresholdLabel;
+    var refundText;
+    if (!r.qualifies) refundText = "$0.00";
+    else if (r.refund === null) refundText = "Fee paid";
+    else refundText = fmtMoney(r.refund);
+    $("out-refund").textContent = refundText;
+    var ol = $("out-next");
+    ol.innerHTML = "";
+    r.next.forEach(function (s) { var li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
+    window.__delayedbag.last = r;
+  }
+
+  function run() {
+    var r = evaluate(readInput());
+    if (!r.ok) { showErrors(r.errors); window.__delayedbag.last = r; return r; }
+    render(r);
+    return r;
+  }
+
+  form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
+  $("toggle-hours").addEventListener("click", function () { setMode("hours"); $("hrs").focus(); });
+  $("toggle-times").addEventListener("click", function () { setMode("times"); $("arr-date").focus(); });
+  $("clear-btn").addEventListener("click", function () {
+    form.reset();
+    $("errors").hidden = true;
+    setMode("times");
+  });
+  // Recalculate live once a result is showing, so changing trip type updates the threshold.
+  form.addEventListener("change", function () {
+    if (!$("result-body").hidden || !$("errors").hidden) run();
+  });
+
+  window.__delayedbag = { evaluate: evaluate, run: run, setMode: setMode, toMinutes: toMinutes, last: null };
+})();
+</script>
+</body>
+</html>
