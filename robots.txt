@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dubgups.github.io/gups-tools/sitemap.xml
