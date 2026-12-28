@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Weekend Getaway Pack: free 3-day weekend trip and group cost-split planner, plus a $12 shareable itinerary and split tracker.">
+<title>Weekend Getaway: plan the weekend, split the cost</title>
+<link rel="icon" href="data:,">
+<link rel="canonical" href="https://dubgups.github.io/gups-tools/weekend-getaway/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gups Tools">
+<meta property="og:title" content="Weekend Getaway: plan the weekend, split the cost">
+<meta property="og:description" content="Weekend Getaway Pack: free 3-day weekend trip and group cost-split planner, plus a $12 shareable itinerary and split tracker.">
+<meta property="og:url" content="https://dubgups.github.io/gups-tools/weekend-getaway/">
+<meta property="og:image" content="https://dubgups.github.io/gups-tools/weekend-getaway/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Weekend Getaway Planner: free 3-day weekend trip itinerary and group cost-split calculator">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Weekend Getaway: plan the weekend, split the cost">
+<meta name="twitter:description" content="Weekend Getaway Pack: free 3-day weekend trip and group cost-split planner, plus a $12 shareable itinerary and split tracker.">
+<meta name="twitter:image" content="https://dubgups.github.io/gups-tools/weekend-getaway/og.png">
+<meta name="twitter:image:alt" content="Weekend Getaway Planner: free 3-day weekend trip itinerary and group cost-split calculator">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "Weekend Getaway Planner", "url": "https://dubgups.github.io/gups-tools/weekend-getaway/", "applicationCategory": "TravelApplication", "operatingSystem": "Any (Web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free 3-day weekend trip itinerary and group cost-split calculator. Runs locally in your browser with no signup.", "publisher": {"@type": "Organization", "name": "Gups HQ"}}
+</script>
+<style>
+  :root {
+    --white: #ffffff;
+    --wash: #f8fafc;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --cobalt: #1d4ed8;
+    --cobalt-2: #2563eb;
+    --cobalt-soft: #eff4ff;
+    --coral: #ff5a5f;
+    --coral-2: #fb7185;
+    --coral-soft: #fff1f2;
+    --sun: #facc15;
+    --sun-soft: #fef08a;
+    --red: #b91c1c;
+    --red-soft: #fee2e2;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--white); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+  /* Header */
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
+  .mark { position: relative; width: 30px; height: 30px; border-radius: 50%; background: var(--sun); overflow: hidden; flex: none; }
+  .mark::before { content: ""; position: absolute; left: 50%; top: 7px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--coral); }
+  .mark::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 11px; background: var(--cobalt); }
+  .pack-link { text-decoration: none; color: var(--ink); font-weight: 650; font-size: 15px; padding: 7px 14px; border-radius: 999px; background: var(--sun-soft); }
+  .pack-link:hover { background: var(--sun); }
+
+  /* Hero */
+  .hero { padding: 22px 0 64px; }
+  .hero-head { text-align: center; margin: 0 auto 26px; }
+  h1 { margin: 0 0 8px; font-size: clamp(32px, 4.6vw, 50px); line-height: 1.05; letter-spacing: -.035em; font-weight: 850; }
+  h1 em { font-style: normal; color: var(--coral); }
+  .sub { margin: 0; font-size: 18px; color: var(--ink-2); }
+
+  /* Planner card */
+  .planner { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); background: var(--white); border: 2px solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 var(--sun); overflow: hidden; }
+  form { padding: 28px 30px 28px; }
+  .field { margin: 0 0 18px; border: 0; padding: 0; min-width: 0; }
+  .field > legend, .field > label, .lbl { display: block; font-weight: 650; font-size: 14.5px; margin-bottom: 7px; padding: 0; color: var(--ink); }
+  .opt { font-weight: 450; color: var(--muted); white-space: nowrap; }
+  .hint { display: block; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+
+  input[type="text"], input[type="number"], textarea.slot { width: 100%; min-height: 46px; padding: 8px 12px; border: 1.5px solid var(--line-strong); border-radius: 12px; font: inherit; font-size: 16px; color: var(--ink); background: var(--white); }
+  input[type="number"], .money input { font-variant-numeric: tabular-nums; }
+  .money input { font-weight: 600; }
+  input:focus { border-color: var(--cobalt); outline: none; box-shadow: 0 0 0 3px #dbe6ff; }
+  input[aria-invalid="true"] { border-color: var(--red); }
+
+  .vibes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vibes label { position: relative; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--white); cursor: pointer; font-size: 14.5px; font-weight: 600; color: var(--ink-2); }
+  .vibes input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .vibes .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); flex: none; }
+  .vibes label:hover { border-color: var(--line-strong); }
+  .vibes label:has(input:checked) { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+  .vibes label:has(input:checked) .dot { background: var(--sun); }
+  .vibes label:has(input:focus-visible) { outline: 3px solid var(--coral); outline-offset: 2px; }
+
+  .stepper { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; gap: 8px; max-width: 220px; }
+  .stepper button { min-height: 46px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--wash); font: inherit; font-size: 22px; font-weight: 600; color: var(--ink); cursor: pointer; line-height: 1; }
+  .stepper button:hover { border-color: var(--ink); }
+  .stepper button:active { background: var(--sun-soft); }
+  .stepper input { text-align: center; }
+
+  .money { position: relative; }
+  .money::before { content: "$"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  .money input { padding-left: 26px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .two .field { margin-bottom: 0; }
+
+  .lodge-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: stretch; }
+  .mini-seg { display: inline-grid; grid-auto-flow: column; gap: 3px; padding: 3px; background: var(--wash); border: 1px solid var(--line); border-radius: 12px; }
+  .mini-seg label { position: relative; display: flex; align-items: center; padding: 0 12px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+  .mini-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .mini-seg label:has(input:checked) { background: var(--ink); color: #fff; }
+  .mini-seg label:has(input:focus-visible) { outline: 3px solid var(--coral); outline-offset: 1px; }
+
+  .errors { margin: 0 0 16px; padding: 10px 14px; background: var(--red-soft); color: var(--red); font-size: 14px; border-radius: 10px; }
+  .errors ul { margin: 0; padding-left: 18px; }
+
+  /* Output */
+  .out { background: var(--cobalt); color: #fff; padding: 26px 28px 26px; display: flex; flex-direction: column; gap: 18px; }
+  .out-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .out-title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+  .vibe-pill { display: inline-block; padding: 3px 11px; border-radius: 999px; background: var(--sun); color: var(--ink); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .k { display: block; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: #c7d7ff; }
+  .edit-hint { font-size: 12.5px; color: #c7d7ff; }
+
+  .itin { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+  .itin li { display: grid; grid-template-columns: 118px minmax(0, 1fr); align-items: start; gap: 10px; }
+  .slot-label { padding-top: 8px; }
+  .slot-label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 650; color: #fff; white-space: nowrap; }
+  .slot-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--coral-2); flex: none; }
+  .itin li:nth-child(n+2):nth-child(-n+4) .slot-label::before { background: var(--sun); }
+  .itin li:nth-child(n+5) .slot-label::before { background: #fff; }
+  textarea.slot { display: block; width: 100%; min-height: 38px; padding: 7px 10px; border: 1.5px solid rgba(255,255,255,.10); border-radius: 10px; background: rgba(255,255,255,.12); color: #fff; font-size: 14.5px; line-height: 1.4; resize: none; overflow: hidden; field-sizing: content; }
+  textarea.slot:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.28); }
+  .slot:focus { outline: none; border-color: var(--sun); background: rgba(255,255,255,.18); }
+
+  .split { background: var(--white); color: var(--ink); border-radius: 16px; padding: 16px 18px 14px; }
+  .split-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 18px; align-items: center; }
+  table.costs { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.costs th, table.costs td { padding: 5px 0; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+  table.costs th[scope="row"] { text-align: left; color: var(--ink-2); }
+  table.costs thead th { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding-bottom: 4px; }
+  table.costs thead th:first-child { text-align: left; }
+  table.costs tbody tr.total th, table.costs tbody tr.total td { border-top: 1.5px solid var(--ink); font-weight: 750; color: var(--ink); padding-top: 7px; }
+  .pp { background: var(--sun-soft); border-radius: 14px; padding: 12px 14px; text-align: left; }
+  .pp .k { color: #854d0e; }
+  .pp .v { display: block; font-size: clamp(30px, 3.2vw, 40px); font-weight: 850; letter-spacing: -.03em; line-height: 1.1; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .pp .each { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .round-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+
+  .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 12px; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; border: 0; text-decoration: none; }
+  .btn-sun { background: var(--sun); color: var(--ink); }
+  .btn-sun:hover { background: var(--sun-soft); }
+  .btn-ghost { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.45); }
+  .btn-ghost:hover { border-color: #fff; }
+  .btn-text { background: none; border: 0; color: #c7d7ff; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 0 6px; min-height: 44px; }
+  .btn-text:hover { color: #fff; }
+  .split.is-stale { background: #f1f5f9; }
+  .split.is-stale table.costs td, .split.is-stale table.costs th, .split.is-stale table.costs thead th { color: #94a3b8; }
+  .split.is-stale table.costs tbody tr.total th, .split.is-stale table.costs tbody tr.total td { border-top-color: #cbd5e1; }
+  .split.is-stale .pp { background: #e2e8f0; }
+  .split.is-stale .pp .k, .split.is-stale .pp .v, .split.is-stale .pp .each { color: #94a3b8; }
+  .btn:disabled { cursor: not-allowed; opacity: .45; }
+  .btn-sun:disabled:hover { background: var(--sun); }
+  .btn-ghost:disabled:hover { border-color: rgba(255,255,255,.45); }
+  .status { font-size: 13.5px; color: var(--sun-soft); min-height: 0; }
+  .status:empty { display: none; }
+
+  /* Kit strip */
+  .kit { padding: 72px 0 8px; }
+  h2 { margin: 0 0 28px; font-size: clamp(24px, 3vw, 32px); letter-spacing: -.03em; font-weight: 800; text-align: center; }
+  h2 span { background: var(--sun-soft); padding: 0 8px; border-radius: 8px; }
+  .kit-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+  .kit-strip li { padding-top: 16px; border-top: 3px solid var(--cobalt); }
+  .kit-strip li:nth-child(2) { border-top-color: var(--coral); }
+  .kit-strip li:nth-child(3) { border-top-color: var(--sun); }
+  .kit-strip li:nth-child(4) { border-top-color: var(--ink); }
+  .kit-strip strong { display: block; font-size: 16px; line-height: 1.3; }
+  .kit-strip small { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
+
+  /* Price */
+  .price { padding: 72px 0 24px; }
+  .price-card { background: var(--ink); color: #fff; border-radius: 24px; padding: 44px 32px; text-align: center; position: relative; overflow: hidden; }
+  .price-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--coral); }
+  .price-card .amt { display: inline-block; background: var(--sun); color: var(--ink); font-weight: 850; font-size: 22px; padding: 2px 14px; border-radius: 999px; margin-bottom: 14px; }
+  .price-card h2 { margin-bottom: 6px; }
+  .price-card p { margin: 0 0 22px; color: #cbd5e1; }
+  .btn-coral { background: var(--coral); color: #fff; min-height: 50px; padding: 0 26px; font-size: 16px; }
+  .btn-coral:hover { background: #f0444a; }
+    .buy-note { margin: 14px 0 0 !important; font-size: 14px; color: var(--sun-soft) !important; }
+
+  /* Accordions */
+  .more { padding: 48px 0 40px; }
+  .more .inner { max-width: 720px; }
+  details { border-bottom: 1px solid var(--line); }
+  details:first-child { border-top: 1px solid var(--line); }
+  summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 650; font-size: 16.5px; display: flex; justify-content: space-between; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 22px; font-weight: 500; color: var(--cobalt); line-height: 1; }
+  details[open] summary::after { content: "\2212"; }
+  .details-body { padding: 0 4px 20px; color: var(--ink-2); font-size: 15px; }
+  .details-body p { margin: 0 0 8px; }
+  .details-body ul, .details-body ol { margin: 0; padding-left: 20px; }
+  .details-body li { margin: 4px 0; }
+
+  footer { padding: 22px 0 34px; text-align: center; color: var(--muted); font-size: 14px; }
+  footer p { margin: 0; }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .planner { grid-template-columns: 1fr; box-shadow: 7px 7px 0 var(--sun); }
+    .kit-strip { grid-template-columns: 1fr 1fr; gap: 24px; }
+  }
+  @media (max-width: 560px) {
+    .wrap { width: calc(100% - 32px); }
+    .bar { height: 58px; }
+    .hero { padding: 14px 0 44px; }
+    .hero-head { margin-bottom: 20px; }
+    .sub { font-size: 16px; }
+    form { padding: 22px 18px; }
+    .out { padding: 22px 18px; }
+    .two { grid-template-columns: 1fr; gap: 16px; }
+    .lodge-row { grid-template-columns: 1fr; }
+    .mini-seg { justify-self: start; min-height: 40px; }
+    .itin li { grid-template-columns: 1fr; gap: 3px; margin-bottom: 6px; }
+    .split-grid { grid-template-columns: 1fr; gap: 12px; }
+    .kit-strip { grid-template-columns: 1fr; gap: 18px; }
+    .kit { padding-top: 52px; }
+    .price { padding-top: 52px; }
+    .price-card { padding: 36px 20px; }
+    .actions .btn { flex: 1 1 auto; }
+  }
+
+  /* Print */
+  @media print {
+    @page { margin: 14mm; }
+    header, form, .actions, .kit, .price, .more, footer, .edit-hint, .errors { display: none !important; }
+    body { background: #fff; }
+    .wrap { width: 100%; }
+    .hero { padding: 0; }
+    .hero-head { text-align: left; margin-bottom: 14px; }
+    h1 { font-size: 22px; }
+    .sub { display: none; }
+    .planner { display: block; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+    .out { background: #fff; color: #000; padding: 0; }
+    .out-title { color: #000; }
+    .k, .slot-label { color: #000; }
+    .vibe-pill { border: 1px solid #000; background: #fff; }
+    textarea.slot { background: #fff; color: #000; border-bottom: 1px solid #999; border-radius: 0; padding-left: 0; }
+    .split { border: 1px solid #000; }
+    .split.is-stale, .split.is-stale .pp { background: #fff; }
+    .pp { background: #fff; border: 1.5px solid #000; }
+    .pp .k { color: #000; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Weekend Getaway</a>
+    <a class="pack-link" href="#price">$12 pack</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-head">
+        <h1>Plan the weekend. <em>Split the cost.</em></h1>
+        <p class="sub">A free Fri&ndash;Sun itinerary and group cost split, ready in a minute.</p>
+      </div>
+
+      <div class="planner" id="planner">
+        <form id="planner-form" novalidate>
+          <div class="errors" id="errors" role="alert" hidden></div>
+
+          <div class="field">
+            <label for="dest">Where to? <span class="opt">(optional)</span></label>
+            <input type="text" id="dest" name="dest" maxlength="60" placeholder="Asheville, Austin, anywhere" autocomplete="off">
+          </div>
+
+          <fieldset class="field">
+            <legend>Trip vibe</legend>
+            <div class="vibes">
+              <label><input type="radio" name="vibe" value="city" checked><span class="dot" aria-hidden="true"></span>City Food &amp; Culture</label>
+              <label><input type="radio" name="vibe" value="beach"><span class="dot" aria-hidden="true"></span>Beach &amp; Chill</label>
+              <label><input type="radio" name="vibe" value="cabin"><span class="dot" aria-hidden="true"></span>Cabin &amp; Outdoors</label>
+              <label><input type="radio" name="vibe" value="road"><span class="dot" aria-hidden="true"></span>Road Trip</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="travelers">Travelers</label>
+            <div class="stepper">
+              <button type="button" id="trav-minus" aria-label="Fewer travelers">&minus;</button>
+              <input type="number" id="travelers" name="travelers" min="1" max="20" step="1" inputmode="numeric" value="4">
+              <button type="button" id="trav-plus" aria-label="More travelers">+</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="lodging">Stay cost, whole group</label>
+            <div class="lodge-row">
+              <div class="money"><input type="text" id="lodging" name="lodging" inputmode="decimal" value="180" autocomplete="off"></div>
+              <div class="mini-seg" role="radiogroup" aria-label="Stay cost is">
+                <label><input type="radio" name="lodgeMode" value="night" checked>Per night</label>
+                <label><input type="radio" name="lodgeMode" value="total">Whole stay</label>
+              </div>
+            </div>
+            <span class="hint" id="lodge-hint">Per night &times; 2 nights (Fri and Sat).</span>
+          </div>
+
+          <div class="two">
+            <div class="field">
+              <label for="food">Food &amp; drink <span class="opt">/ person / day</span></label>
+              <div class="money"><input type="text" id="food" name="food" inputmode="decimal" value="55" autocomplete="off"></div>
+            </div>
+            <div class="field">
+              <label for="activities">Activities &amp; extras <span class="opt">/ person</span></label>
+              <div class="money"><input type="text" id="activities" name="activities" inputmode="decimal" value="40" autocomplete="off"></div>
+            </div>
+          </div>
+        </form>
+
+        <section class="out" id="out" aria-live="polite" aria-label="Your weekend plan">
+          <div class="out-head">
+            <h2 class="out-title" id="out-title">Your weekend</h2>
+            <span class="vibe-pill" id="out-vibe">City Food &amp; Culture</span>
+          </div>
+
+          <div>
+            <div class="out-head"><span class="k">Fri&ndash;Sun itinerary</span><span class="edit-hint">Tap any line to edit</span></div>
+            <ol class="itin" id="itin"></ol>
+          </div>
+
+          <div class="split" id="split">
+            <div class="split-grid">
+              <table class="costs">
+                <thead><tr><th scope="col">Cost split</th><th scope="col">Group</th><th scope="col">Each</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row" id="lodge-label">Lodging, 2 nights</th><td id="c-lodge-g">$0.00</td><td id="c-lodge-e">$0.00</td></tr>
+                  <tr><th scope="row">Food &amp; drink, 3 days</th><td id="c-food-g">$0.00</td><td id="c-food-e">$0.00</td></tr>
+                  <tr><th scope="row">Activities &amp; extras</th><td id="c-act-g">$0.00</td><td id="c-act-e">$0.00</td></tr>
+                  <tr class="total"><th scope="row">Total</th><td id="c-total-g">$0.00</td><td id="c-total-e">$0.00</td></tr>
+                </tbody>
+              </table>
+              <div class="pp">
+                <span class="k">Per person</span>
+                <span class="v" id="pp-total">$0.00</span>
+                <span class="each" id="pp-sub">4 travelers</span>
+              </div>
+            </div>
+            <p class="round-note" id="round-note" hidden></p>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-sun" id="copy-btn">Copy summary</button>
+            <button type="button" class="btn btn-ghost" id="print-btn">Print</button>
+            <button type="button" class="btn-text" id="reset-btn">Reset</button>
+            <span class="status" id="status" role="status"></span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section class="kit" id="kit" aria-labelledby="kit-title">
+    <div class="wrap">
+      <h2 id="kit-title">What's in the <span>$12 Weekend Getaway Pack</span></h2>
+      <ul class="kit-strip">
+        <li><strong>3-day itinerary workbook</strong><small>Excel file that opens in Google Sheets, Fri to Sun</small></li>
+        <li><strong>Group cost-split tracker</strong><small>Who paid, who owes, settled up</small></li>
+        <li><strong>Printable weekend packet</strong><small>Itinerary, bookings, and contacts</small></li>
+        <li><strong>Smart packing checklist</strong><small>Sorted by category, with a packed %</small></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="price" id="price" aria-labelledby="price-title">
+    <div class="wrap">
+      <div class="price-card">
+        <div class="amt">$12</div>
+        <h2 id="price-title">Weekend Getaway Pack</h2>
+        <p>One-time download for the whole group.</p>
+        <a class="btn btn-coral" id="buy" href="https://gupshq.gumroad.com/l/fofziq" target="_blank" rel="noopener">Get the pack for $12</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="more" aria-label="Details">
+    <div class="wrap inner">
+      <details>
+        <summary>How it works</summary>
+        <div class="details-body">
+          <ol>
+            <li>Pick a vibe and the Fri&ndash;Sun plan fills in. Edit any line to match your trip.</li>
+            <li>Add travelers and rough costs. The split updates as you type.</li>
+            <li>Copy the summary into the group chat, or print it.</li>
+          </ol>
+        </div>
+      </details>
+      <details>
+        <summary>What's included in the pack</summary>
+        <div class="details-body">
+          <ul>
+            <li>Itinerary template for Google Sheets and Excel, shareable with the group.</li>
+            <li>Cost-split tracker that logs who paid for what and who owes whom.</li>
+            <li>Printable weekend packet with itinerary, bookings, and contacts.</li>
+            <li>Packing checklist for city, beach, cabin, and road trips.</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary>Refunds &amp; compatibility</summary>
+        <div class="details-body">
+          <p>Works in Google Sheets, Excel, and Numbers. The packet prints on Letter or A4. Digital download, so if it isn't right for your trip, reply to your receipt within 14 days for a refund.</p>
+          <p>Estimates only: costs are split evenly and don't include taxes, tips, or travel to the destination.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><p>Weekend Getaway Pack &middot; Plan it, split it, go. &middot; <a href="../" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">More free tools</a></p></div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var NIGHTS = 2, DAYS = 3, MAX_TRAVELERS = 20;
+
+  var SLOTS = [
+    { key: "friEve", label: "Fri evening" },
+    { key: "satAm", label: "Sat morning" },
+    { key: "satPm", label: "Sat afternoon" },
+    { key: "satEve", label: "Sat evening" },
+    { key: "sunAm", label: "Sun morning" },
+    { key: "sunDep", label: "Sun departure" }
+  ];
+  var VIBES = {
+    city: { name: "City Food & Culture", plan: {
+      friEve: "Check in, then dinner in a walkable neighborhood",
+      satAm: "Coffee and a morning at the market or a museum",
+      satPm: "Walk the main streets, one gallery or landmark",
+      satEve: "Book a table at a local favorite",
+      sunAm: "Brunch, then one last stop",
+      sunDep: "Check out and head home" } },
+    beach: { name: "Beach & Chill", plan: {
+      friEve: "Check in and catch the sunset on the beach",
+      satAm: "Slow breakfast, then a beach morning",
+      satPm: "Swim, read, or a short coastal walk",
+      satEve: "Casual seafood dinner by the water",
+      sunAm: "Coffee by the water, last swim",
+      sunDep: "Pack up and head home" } },
+    cabin: { name: "Cabin & Outdoors", plan: {
+      friEve: "Arrive, unpack, easy dinner at the cabin",
+      satAm: "Early trail or lake before the crowds",
+      satPm: "Hike, paddle, or nap on the porch",
+      satEve: "Cook in, campfire if you have one",
+      sunAm: "Easy walk and a big breakfast",
+      sunDep: "Tidy up, check out, head home" } },
+    road: { name: "Road Trip", plan: {
+      friEve: "Drive in, check in, dinner near the stop",
+      satAm: "Scenic stretch or a small-town stop",
+      satPm: "The main sight along the route",
+      satEve: "Dinner and plan Sunday's drive",
+      sunAm: "One last stop on the way back",
+      sunDep: "Drive home" } }
+  };
+
+  var edits = {}; // vibe -> { slotKey: text }
+  var form = $("planner-form");
+
+  function currentVibe() {
+    var el = form.querySelector('input[name="vibe"]:checked');
+    return el && VIBES[el.value] ? el.value : "city";
+  }
+  function lodgeMode() {
+    var el = form.querySelector('input[name="lodgeMode"]:checked');
+    return el && el.value === "total" ? "total" : "night";
+  }
+  function planFor(vibe) {
+    var base = VIBES[vibe].plan, e = edits[vibe] || {}, out = {};
+    SLOTS.forEach(function (s) { out[s.key] = Object.hasOwn(e, s.key) ? e[s.key] : base[s.key]; });
+    return out;
+  }
+
+  // Parse a money field. Empty = 0. Returns cents or null if invalid.
+  function parseMoney(raw) {
+    var s = String(raw == null ? "" : raw).trim().replace(/^\$/, "").replace(/,/g, "");
+    if (s === "") return 0;
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+    var n = Number(s);
+    if (!isFinite(n) || n < 0) return null;
+    if (n > 1000000) return null;
+    return Math.round(n * 100);
+  }
+  function parseTravelers(raw) {
+    var s = String(raw == null ? "" : raw).trim();
+    if (!/^\d+$/.test(s)) return null;
+    var n = parseInt(s, 10);
+    return n >= 1 && n <= MAX_TRAVELERS ? n : null;
+  }
+
+  function readInput() {
+    return {
+      dest: $("dest").value.trim(),
+      vibe: currentVibe(),
+      travelers: $("travelers").value,
+      lodging: $("lodging").value,
+      lodgeMode: lodgeMode(),
+      food: $("food").value,
+      activities: $("activities").value
+    };
+  }
+
+  function compute(inp) {
+    var errors = [], bad = [];
+    var t = parseTravelers(inp.travelers);
+    if (t === null) { errors.push("Travelers must be a whole number from 1 to 20."); bad.push("travelers"); }
+    var lodge = parseMoney(inp.lodging);
+    if (lodge === null) { errors.push("Stay cost must be a dollar amount, 0 or more."); bad.push("lodging"); }
+    var food = parseMoney(inp.food);
+    if (food === null) { errors.push("Food & drink must be a dollar amount, 0 or more."); bad.push("food"); }
+    var act = parseMoney(inp.activities);
+    if (act === null) { errors.push("Activities & extras must be a dollar amount, 0 or more."); bad.push("activities"); }
+    if (errors.length) return { ok: false, errors: errors, bad: bad };
+
+    var lodgeGroup = inp.lodgeMode === "total" ? lodge : lodge * NIGHTS;
+    var foodEach = food * DAYS;
+    var foodGroup = foodEach * t;
+    var actEach = act;
+    var actGroup = actEach * t;
+    var totalGroup = lodgeGroup + foodGroup + actGroup;
+    // Per-person shares in cents; lodging share rounded to the nearest cent.
+    var lodgeEach = Math.round(lodgeGroup / t);
+    var totalEach = Math.round(totalGroup / t);
+    return {
+      ok: true, dest: inp.dest, vibe: inp.vibe, travelers: t, lodgeMode: inp.lodgeMode,
+      lodgeGroup: lodgeGroup, lodgeEach: lodgeEach,
+      foodGroup: foodGroup, foodEach: foodEach,
+      actGroup: actGroup, actEach: actEach,
+      totalGroup: totalGroup, totalEach: totalEach,
+      uneven: lodgeEach * t !== lodgeGroup
+    };
+  }
+
+  function money(c) {
+    return "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function renderItinerary(vibe) {
+    var ol = $("itin");
+    var plan = planFor(vibe);
+    ol.innerHTML = "";
+    SLOTS.forEach(function (s) {
+      var li = document.createElement("li");
+      var lab = document.createElement("span");
+      lab.className = "slot-label";
+      lab.textContent = s.label;
+      var inp = document.createElement("textarea");
+      inp.rows = 1;
+      inp.className = "slot";
+      inp.id = "slot-" + s.key;
+      inp.maxLength = 120;
+      inp.value = plan[s.key];
+      inp.setAttribute("aria-label", s.label);
+      inp.setAttribute("data-slot", s.key);
+      inp.autocomplete = "off";
+      li.appendChild(lab); li.appendChild(inp);
+      ol.appendChild(li);
+    });
+    autosizeAll();
+  }
+
+  function showErrors(errors, bad) {
+    var box = $("errors");
+    box.innerHTML = "";
+    var ul = document.createElement("ul");
+    errors.forEach(function (e) { var li = document.createElement("li"); li.textContent = e; ul.appendChild(li); });
+    box.appendChild(ul);
+    box.hidden = false;
+    ["travelers", "lodging", "food", "activities"].forEach(function (id) {
+      if (bad.indexOf(id) >= 0) $(id).setAttribute("aria-invalid", "true"); else $(id).removeAttribute("aria-invalid");
+    });
+  }
+  function clearErrors() {
+    $("errors").hidden = true;
+    ["travelers", "lodging", "food", "activities"].forEach(function (id) { $(id).removeAttribute("aria-invalid"); });
+  }
+
+  var COST_CELLS = ["c-lodge-g", "c-lodge-e", "c-food-g", "c-food-e", "c-act-g", "c-act-e", "c-total-g", "c-total-e", "pp-total"];
+  function setStale(on) {
+    $("split").classList.toggle("is-stale", on);
+    $("copy-btn").disabled = on;
+    $("print-btn").disabled = on;
+    $("out").setAttribute("data-stale", on ? "true" : "false");
+  }
+  // Invalid input: blank every cost so no outdated number stays on screen, gets copied, or gets printed.
+  function clearResults() {
+    COST_CELLS.forEach(function (id) { $(id).textContent = "\u2014"; });
+    $("pp-sub").textContent = "Fix the highlighted field" + ($("errors").querySelectorAll("li").length > 1 ? "s" : "") + " to see the split";
+    $("round-note").hidden = true;
+    setStale(true);
+  }
+  function isStale() { return !last || !last.ok; }
+
+  var last = null;
+  function render() {
+    var inp = readInput();
+    var vibe = inp.vibe;
+    $("out-vibe").textContent = VIBES[vibe].name;
+    $("out-title").textContent = inp.dest ? "Your weekend in " + inp.dest : "Your weekend";
+    $("lodge-hint").textContent = inp.lodgeMode === "total" ? "Total for both nights, whole group." : "Per night \u00d7 2 nights (Fri and Sat).";
+    $("lodge-label").textContent = inp.lodgeMode === "total" ? "Lodging, whole stay" : "Lodging, 2 nights";
+    if ($("itin").getAttribute("data-vibe") !== vibe) {
+      renderItinerary(vibe);
+      $("itin").setAttribute("data-vibe", vibe);
+    }
+    var r = compute(inp);
+    if (!r.ok) { showErrors(r.errors, r.bad); clearResults(); last = r; window.__weekend.last = r; return r; }
+    clearErrors();
+    setStale(false);
+    $("c-lodge-g").textContent = money(r.lodgeGroup); $("c-lodge-e").textContent = money(r.lodgeEach);
+    $("c-food-g").textContent = money(r.foodGroup); $("c-food-e").textContent = money(r.foodEach);
+    $("c-act-g").textContent = money(r.actGroup); $("c-act-e").textContent = money(r.actEach);
+    $("c-total-g").textContent = money(r.totalGroup); $("c-total-e").textContent = money(r.totalEach);
+    $("pp-total").textContent = money(r.totalEach);
+    $("pp-sub").textContent = r.travelers + (r.travelers === 1 ? " traveler" : " travelers") + " \u00b7 " + money(r.totalGroup) + " total";
+    var note = $("round-note");
+    if (r.uneven) { note.textContent = "Lodging doesn't split evenly, so each share is rounded to the cent."; note.hidden = false; }
+    else { note.hidden = true; }
+    last = r; window.__weekend.last = r;
+    return r;
+  }
+
+  function summaryText() {
+    var r = last;
+    if (!r || !r.ok) return "";
+    // Re-check the live inputs so a summary can never carry outdated numbers.
+    var now = compute(readInput());
+    if (!now.ok) return "";
+    var plan = planFor(r.vibe);
+    var lines = [];
+    lines.push((r.dest ? "Weekend in " + r.dest : "Weekend getaway") + " \u00b7 " + VIBES[r.vibe].name);
+    lines.push(r.travelers + (r.travelers === 1 ? " traveler" : " travelers"));
+    lines.push("");
+    SLOTS.forEach(function (s) { lines.push(s.label + ": " + plan[s.key]); });
+    lines.push("");
+    lines.push("Cost split (group / each)");
+    lines.push((r.lodgeMode === "total" ? "Lodging, whole stay: " : "Lodging, 2 nights: ") + money(r.lodgeGroup) + " / " + money(r.lodgeEach));
+    lines.push("Food & drink, 3 days: " + money(r.foodGroup) + " / " + money(r.foodEach));
+    lines.push("Activities & extras: " + money(r.actGroup) + " / " + money(r.actEach));
+    lines.push("Group total: " + money(r.totalGroup));
+    lines.push("Per person: " + money(r.totalEach));
+    return lines.join("\n");
+  }
+
+  function setStatus(msg) { $("status").textContent = msg; }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  $("copy-btn").addEventListener("click", function () {
+    if (isStale()) { clearResults(); window.__weekend.lastCopy = null; setStatus("Fix the highlighted fields first."); return; }
+    var text = summaryText();
+    if (!text) { setStatus("Fix the highlighted fields first."); return; }
+    window.__weekend.lastCopy = text;
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { setStatus("Copied. Paste it in the group chat."); },
+        function () { setStatus(fallbackCopy(text) ? "Copied. Paste it in the group chat." : "Couldn't copy. Select and copy manually."); });
+    } else {
+      setStatus(fallbackCopy(text) ? "Copied. Paste it in the group chat." : "Couldn't copy. Select and copy manually.");
+    }
+  });
+
+  $("print-btn").addEventListener("click", function () {
+    if (isStale()) { setStatus("Fix the highlighted fields before printing."); window.__weekend.printBlocked = (window.__weekend.printBlocked || 0) + 1; return; }
+    window.__weekend.printCalls++;
+    window.print();
+  });
+  // Covers Ctrl+P / browser menu printing too: never print outdated numbers.
+  window.addEventListener("beforeprint", function () { if (isStale()) clearResults(); });
+
+  $("reset-btn").addEventListener("click", function () {
+    form.reset();
+    edits = {};
+    $("itin").removeAttribute("data-vibe");
+    setStatus("");
+    render();
+  });
+
+  $("itin").addEventListener("input", function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute("data-slot")) return;
+    var vibe = currentVibe();
+    edits[vibe] = edits[vibe] || {};
+    edits[vibe][t.getAttribute("data-slot")] = t.value;
+    autosize(t);
+  });
+  $("itin").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target && e.target.classList.contains("slot")) e.preventDefault();
+  });
+
+  function autosize(t) {
+    if (CSS.supports && CSS.supports("field-sizing", "content")) return;
+    t.style.height = "auto";
+    t.style.height = (t.scrollHeight + 3) + "px";
+  }
+  function autosizeAll() { document.querySelectorAll("#itin textarea.slot").forEach(autosize); }
+  window.addEventListener("resize", autosizeAll);
+
+  function stepTravelers(delta) {
+    var cur = parseTravelers($("travelers").value);
+    if (cur === null) cur = delta > 0 ? 0 : 2;
+    var next = Math.min(MAX_TRAVELERS, Math.max(1, cur + delta));
+    $("travelers").value = String(next);
+    render();
+  }
+  $("trav-minus").addEventListener("click", function () { stepTravelers(-1); });
+  $("trav-plus").addEventListener("click", function () { stepTravelers(1); });
+
+  form.addEventListener("input", render);
+  form.addEventListener("change", render);
+  form.addEventListener("submit", function (e) { e.preventDefault(); render(); });
+
+  window.__weekend = { compute: compute, render: render, summaryText: summaryText, planFor: planFor, VIBES: VIBES, SLOTS: SLOTS, last: null, lastCopy: null, printCalls: 0, printBlocked: 0, isStale: isStale };
+  render();
+})();
+</script>
+</body>
+</html>
